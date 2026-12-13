@@ -1,41 +1,23 @@
-# UCU AI Homework Report Template
+# UCU AI Homework 4 — Ukrainian math
 
-Your report is published as a website in UCU colors. The page is generated from `report.md`, and it shows the date of your repository's last push.
+## Setup
+Create a public repository using https://github.com/ucu-ai-course/ucu-ai-hw-template via **Use this template**. Upload the contents of this archive directly into the repository root, keeping the template's `index.html`, `assets/`, `.github/`, and `.nojekyll` intact. Enable GitHub Pages using GitHub Actions. Review the technical report in `report.md` and verify it against your own work before submission. Submit the repository link as required by the assignment.
 
-## How to fill
-
-1. Click **Use this template** to create your own **public** repository. If you fork instead, also open the **Actions** tab and enable workflows.
-2. Enable GitHub Pages (see [below](#enabling-github-pages)).
-3. Edit **`report.md`**:
-   - Fill in the header block at the top (`title`, `author`, `course`, `date`).
-   - Write the report in Markdown. You can use tables, code blocks, and LaTeX math (`$...$` inline, `$$...$$` for display).
-   - Put images in `images/` and reference them as `![caption](images/plot.png)`.
-4. Commit and push to `main`. GitHub Actions deploys the site automatically within about a minute, at `https://<username>.github.io/<repo>/`.
-5. Submit that link.
-
-## Enabling GitHub Pages
-
-This is a one-time step. GitHub does not copy it to your repository.
-
-1. In your repository, open **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**. It saves as soon as you choose it.
-3. Open the **Actions** tab, select the failed **Deploy report** run, and click **Re-run jobs**.
-
-Until you do this, every deploy fails with the error "GitHub Pages is not set up".
-
-## Local preview
+## Reproduction
+Use Kaggle with CUDA T4 and Internet enabled. Attach the competition dataset; do not commit it. Install dependencies in a GPU environment with PyTorch already installed. For Gemma, accept the model license and authenticate if necessary.
 
 ```bash
-python -m http.server 8000
-# open http://localhost:8000
+pip install -r requirements.txt
+python code/run.py --mode validate-final --data /path/to/data --out outputs
+python code/run.py --mode baseline --data /path/to/data --out outputs
+python code/run.py --mode retry --data /path/to/data --out outputs --baseline outputs/submission_baseline.csv
 ```
 
-Opening `index.html` directly from disk will not work.
+Use `--models mamay` for MamayLM-only validation. `--data` must contain train.csv, test.csv and sample_submission.csv. The baseline uses MamayLM with greedy decoding and a 192-token limit. Retry applies three-shot prompting to zero predictions, which may also replace correct zeros. The checkpoint fingerprint includes the input statements and IDs. Output identity with the historical CSV is not guaranteed. Voting and additional-solution experiments are not implemented in this runner.
 
-## ⚠️ Rules
+## Results
+`results/leaderboard.csv` records the personal Kaggle scores from the supplied screenshot. `results/submission_audit.json` records independently checked format statistics and SHA-256. No ground-truth test answers were available. Before publishing the CSV, verify competition rules permit sharing submissions.
 
-You may change **only** `report.md` and the `images/` folder.
+## Code layout
 
-**Any change to the core website (`index.html`, `assets/`, `.github/`) will annul the grade for the homework.** This includes edits that change how the last-push date is shown.
-
-The last-push date is read from GitHub and is used to check deadlines.
+`code/run.py` loads the model, parses numerical answers, builds prompts, generates answer
